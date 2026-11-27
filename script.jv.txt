@@ -1,0 +1,27 @@
+// 2. Sobre interactivo y carta
+document.addEventListener("DOMContentLoaded", () => {
+  const envelopeBtn = document.getElementById("envelope-btn");
+  const letterPanel = document.getElementById("letter-panel");
+  const envelopeHint = document.getElementById("envelope-hint");
+
+  function toggleEnvelope() {
+    if (!envelopeBtn || !letterPanel) return;
+    const isOpen = envelopeBtn.classList.toggle("is-open");
+    letterPanel.classList.toggle("is-hidden", !isOpen);
+    if (envelopeHint) {
+      envelopeHint.textContent = isOpen
+        ? "Toca el sobre de nuevo para cerrar"
+        : "Haz clic en el sello dorado para leer";
+    }
+  }
+
+  if (envelopeBtn) {
+    envelopeBtn.addEventListener("click", toggleEnvelope);
+    envelopeBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleEnvelope();
+      }
+    });
+  }
+});

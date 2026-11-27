@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Eliza — Un rincón especial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-cream: #fbf8ff;
+      --bg-blush: #fce7eb;
+      --bg-rose-soft: #f8d0d8;
+      --rose-deep: #d46a7e;
+      --rose-dark: #9e4758;
+      --lavender-soft: #efe6ff;
+      --violet-glow: #c8a8f5;
+      --plum-accent: #7c4dff;
+      --gold: #d4af37;
+      --text-main: #35273d;
+      --text-muted: #6e597a;
+      --white: #ffffff;
+      --shadow-soft: 0 12px 32px rgba(108, 63, 145, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body.gate-locked {
+      overflow: hidden;
+    }
+
+    h1, h2, h3, .brand {
+      font-family: "Playfair Display", Georgia, serif;
+    }
+
+    /* Pantalla previa antes de abrir la página */
+    #intro-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: linear-gradient(155deg, #f3e8ff 0%, #e4d1ff 50%, #fae4ec 100%);
+      transition: opacity 0.65s ease, visibility 0.65s ease, transform 0.65s ease;
+    }
+
+    #intro-gate.is-dismissed {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .intro-card {
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(138, 86, 214, 0.28);
+      border-radius: 26px;
+      padding: 2.6rem 2rem;
+      box-shadow: 0 20px 50px rgba(95, 52, 138, 0.18);
+    }
+
+    .intro-heart {
+      font-size: 2.2rem;
+      color: var(--rose-deep);
+      margin-bottom: 0.6rem;
+      display: inline-block;
+      animation: pulseHeart 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .intro-title {
+      font-size: clamp(1.75rem, 4.5vw, 2.35rem);
+      line-height: 1.25;
+      color: var(--text-main);
+      margin-bottom: 1.75rem;
+    }
+
+    .intro-title span {
+      font-style: italic;
+      color: var(--rose-dark);
+    }
+
+    .btn-ready {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.9rem 2rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--rose-deep), #8e54e9);
+      box-shadow: 0 10px 26px rgba(124, 77, 255, 0.3);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    }
+
+    .btn-ready:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.03);
+      box-shadow: 0 14px 30px rgba(124, 77, 255, 0.38);
+    }
+
+    .intro-note {
+      margin-top: 0.9rem;
+      font-size: 0.98rem;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+
+    /* Fondo estético morado/lila con resplandores suaves que acompañan al bajar */
+    #page-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background: linear-gradient(160deg, #f7f1ff 0%, #ede2ff 48%, #f8eefc 100%);
+      overflow: hidden;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.55;
+      will-change: transform;
+      transition: transform 0.16s ease-out;
+    }
+
+    .bg-orb-1 {
+      width: 440px;
+      height: 440px;
+      top: -110px;
+      left: -90px;
+      background: radial-gradient(circle, rgba(196, 156, 255, 0.75), rgba(212, 106, 126, 0.2));
+      transform: translate3d(0, var(--orb1-y, 0px), 0);
+    }
+
+    .bg-orb-2 {
+      width: 500px;
+      height: 500px;
+      bottom: -140px;
+      right: -110px;
+      background: radial-gradient(circle, rgba(167, 122, 245, 0.65), rgba(248, 208, 216, 0.25));
+      transform: translate3d(0, var(--orb2-y, 0px), 0);
+    }
+
+    .bg-orb-3 {
+      width: 340px;
+      height: 340px;
+      top: 42%;
+      left: 52%;
+      background: radial-gradient(circle, rgba(224, 194, 255, 0.6), transparent 70%);
+      transform: translate3d(-50%, var(--orb3-y, 0px), 0);
+    }
+
+    #page-bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(124, 77, 255, 0.06) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    #floating-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      color: var(--rose-deep);
+      opacity: 0.25;
+      animation: floatUp linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.28;
+      }
+      85% {
+        opacity: 0.22;
+      }
+      100% {
+        transform: translateY(-110vh) translateX(24px) rotate(18deg);
+        opacity: 0;
+      }
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(251, 248, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(152, 107, 214, 0.18);
+    }
+
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--rose-dark);
+      text-decoration: none;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 1.05rem;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--plum-accent);
+    }
+
+    .music-toggle {
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(138, 86, 214, 0.35);
+      background: rgba(239, 230, 255, 0.75);
+      color: var(--text-main);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .music-toggle:hover {
+      background: var(--lavender-soft);
+      transform: translateY(-1px);
+    }
+
+    main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .section {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 4.5rem 1.25rem;
+    }
+
+    .section-soft {
+      max-width: 100%;
+      background: linear-gradient(180deg, rgba(236, 222, 255, 0.45) 0%, rgba(252, 231, 235, 0.35) 100%);
+      border-top: 1px solid rgba(152, 107, 214, 0.15);
+      border-bottom: 1px solid rgba(152, 107, 214, 0.15);
+    }
+
+    .section-soft > * {
+      max-width: 1040px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .eyebrow {
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--rose-deep);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+    }
+
+    .hero {
+      max-width: 820px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 5.5rem 1.25rem 4rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 7vw, 4.6rem);
+      line-height: 1.12;
+      color: var(--text-main);
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-title span {
+      font-style: italic;
+      color: var(--rose-deep);
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-secondary {
+      display: inline-block;
+      padding: 0.8rem 1.6rem;
+      border-radius: 999px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose-deep), #9b66e8);
+      color: var(--white);
+      border: none;
+      box-shadow: 0 8px 22px rgba(138, 86, 214, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(0.95);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--rose-dark);
+      border: 1px solid rgba(152, 107, 214, 0.35);
+    }
+
+    .btn-secondary:hover {
+      background: var(--lavender-soft);
+      transform: translateY(-2px);
+    }
+
+    .envelope-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .envelope {
+      position: relative;
+      width: 280px;
+      height: 180px;
+      cursor: pointer;
+      user-select: none;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .envelope-back,
+    .envelope-pocket,
+    .envelope-flap,
+    .wax-seal {
+      pointer-events: none;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-rose-soft);
+      border-radius: 10px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      background: #f4bcc8;
+      clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+      border-radius: 0 0 10px 10px;
+      z-index: 2;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #eab0bd;
+      clip-path: polygon(0 0, 100% 0, 50% 55%);
+      transform-origin: top center;
+      transition: transform 0.55s ease;
+      z-index: 3;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .envelope.is-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e5c158, var(--gold));
+      color: var(--white);
+      font-size: 1.35rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(180, 140, 20, 0.35);
+      z-index: 4;
+      transition: transform 0.25s ease, opacity 0.3s ease;
+    }
+
+    .envelope:hover .wax-seal {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .envelope.is-open .wax-seal {
+      opacity: 0;
+    }
+
+    .hint-text {
+      margin-top: 1rem;
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 1.1rem;
+    }
+
+    .letter-card {
+      max-width: 720px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(152, 107, 214, 0.28);
+      border-radius: 18px;
+      padding: 2.25rem;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .is-hidden {
+      display: none;
+    }
+
+    .letter-greeting {
+      font-family: "Playfair Display", serif;
+      font-size: 1.5rem;
+      font-style: italic;
+      color: var(--rose-dark);
+      margin-bottom: 1rem;
+    }
+
+    .letter-card p {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .letter-sign {
+      margin-top: 1.5rem;
+      text-align: right;
+    }
+
+    .sign-label {
+      color: var(--text-muted);
+      margin-bottom: 0.2rem !important;
+    }
+
+    .sign-name {
+      font-family: "Playfair Display", serif;
+      font-size: 1.35rem;
+      font-style: italic;
+      color: var(--rose-deep);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .flip-card {
+      height: 360px;
+      background: transparent;
+      border: none;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s ease;
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.is-flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .flip-card-front {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(152, 107, 214, 0.24);
+    }
+
+    .card-num {
+      font-size: 0.9rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .flip-card-front h3 {
+      font-size: 1.5rem;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .tap-label {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .flip-card-back {
+      background: linear-gradient(145deg, rgba(242, 232, 255, 0.96), rgba(252, 231, 235, 0.96));
+      border: 1px solid rgba(152, 107, 214, 0.35);
+      transform: rotateY(180deg);
+      gap: 0.65rem;
+    }
+
+    .flip-card-back p {
+      font-size: 0.96rem;
+      line-height: 1.32;
+      color: var(--text-main);
+    }
+
+    .card-photo {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid rgba(152, 107, 214, 0.25);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .card-photo-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      width: 100%;
+      align-items: center;
+    }
+
+    .card-photo-pair .card-photo {
+      max-height: 235px;
+      height: auto;
+    }
+
+    .surprise-box {
+      text-align: center;
+      padding: 1rem 0;
+    }
+
+    .surprise-box h2 {
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .surprise-message {
+      margin-top: 2rem;
+      padding: 1.75rem;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(152, 107, 214, 0.35);
+      border-radius: 16px;
+      max-width: 580px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .surprise-quote {
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-size: 1.45rem;
+      color: var(--rose-dark);
+      margin-bottom: 0.4rem;
+    }
+
+    .surprise-sub {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -24px;
+      pointer-events: none;
+      z-index: 50;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0;
+      }
+    }
+
+    .footer {
+      text-align: center;
+      padding: 2rem 1.25rem;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body class="gate-locked">
+  <!-- Pantalla de bienvenida antes de abrir la web -->
+  <div id="intro-gate" role="dialog" aria-modal="true" aria-labelledby="intro-heading">
+    <div class="intro-card">
+      <div class="intro-heart" aria-hidden="true">♥</div>
+      <h2 id="intro-heading" class="intro-title">
+        <span>Eliza</span>, ¿estás lista para ver lo que te preparé?
+      </h2>
+      <button id="ready-btn" class="btn-ready" type="button">
+        Estoy lista ♥
+      </button>
+      <p class="intro-note">Se abrirá con música</p>
+    </div>
+  </div>
+
+  <audio id="bg-music" loop preload="auto"></audio>
+
+  <div id="page-bg" aria-hidden="true">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+  <div id="page-bg-overlay" aria-hidden="true"></div>
+  <div id="floating-hearts" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#inicio" class="brand">Para Eliza ♥</a>
+      <div class="nav-controls">
+        <nav class="nav-links">
+          <a href="#carta">La Carta</a>
+          <a href="#razones">Razones</a>
+          <a href="#sorpresa">Sorpresa</a>
+        </nav>
+        <button id="music-toggle-btn" class="music-toggle" type="button" aria-label="Pausar o reproducir música">
+          ♪ Música: OFF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="inicio" class="hero">
+      <p class="eyebrow">DEDICADO ESPECIALMENTE A TI</p>
+      <h1 class="hero-title">Para <span>Eliza</span></h1>
+      <p class="hero-subtitle">
+        Un pequeño rincón hecho con cariño, detalles y palabras sinceras para celebrar lo especial que eres.
+      </p>
+      <div class="hero-actions">
+        <a href="#carta" class="btn-primary">Abrir la carta ♥</a>
+        <a href="#razones" class="btn-secondary">Ver razones</a>
+      </div>
+    </section>
+
+    <section id="carta" class="section">
+      <div class="section-header">
+        <p class="eyebrow">UNA NOTA PARA TI</p>
+        <h2>Toca el sello para abrir el sobre</h2>
+      </div>
+
+      <div class="envelope-stage">
+        <div id="envelope-btn" class="envelope" role="button" tabindex="0" aria-label="Abrir o cerrar carta">
+          <div class="envelope-back"></div>
+          <div class="envelope-pocket"></div>
+          <div class="envelope-flap"></div>
+          <div class="wax-seal">♥</div>
+        </div>
+        <p id="envelope-hint" class="hint-text">Haz clic en el sello dorado para leer</p>
+      </div>
+
+      <article id="letter-panel" class="letter-card is-hidden">
+        <div class="letter-inner">
+          <p class="letter-greeting">Eliza,</p>
+          <p>
+            Sabes muy bien que te quiero, y a pesar de que me fui por temas personales y por querer avanzar en mi futuro, nunca te fuiste de mi cabeza. Siempre estuviste ahí, aun sabiendo que ya tenías planes diferentes a los míos.
+          </p>
+          <p>
+            Sé muy bien que te hice daño, aunque nunca fue con la intención de hacerlo. Fue egoísta de mi parte y fui cobarde al no buscarte antes por miedo a saber que ya no estabas disponible.
+          </p>
+          <p>
+            Solo quiero hacerte entender que me tomé el tiempo de comprender realmente lo que sientes por dentro: sé que tus cambios de ánimo no son caprichos, sino la forma en que a veces pesa el miedo a volver a sentirte abandonada o sola. No te juzgo por sentir así; al contrario, hoy lo entiendo con más claridad y empatía que nunca.
+          </p>
+          <div class="letter-sign">
+            <p class="sign-label">Nunca estaras sola, estare para ti siempre,</p>
+            <p class="sign-name">Siempre para ti ♥</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="razones" class="section section-soft">
+      <div class="section-header">
+        <p class="eyebrow">DETALLES QUE SUMAN</p>
+        <h2>Pequeñas razones por las que destacan tus días</h2>
+        <p class="section-desc">Toca cada tarjeta para descubrir lo que hay detrás.</p>
+      </div>
+
+      <div class="cards-grid">
+        <button class="flip-card" type="button">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-num">01</span>
+              <h3>Tu sonrisa</h3>
+              <p class="tap-label">Tocar para girar</p>
+            </div>
+            <div class="flip-card-back">
+              <img data-base="sonrisa" src="imagenes/sonrisa.jpg" alt="Sonrisa de Eliza" class="card-photo" />
+              <p>Tiene esa naturalidad que cambia el ambiente al instante y hace que mi hagas derrumbarme cada vez que me miras.</p>
+            </div>
+          </div>
+        </button>
+
+        <button class="flip-card" type="button">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-num">02</span>
+              <h3>Tu esencia</h3>
+              <p class="tap-label">Tocar para girar</p>
+            </div>
+            <div class="flip-card-back">
+              <img data-base="ojos" src="imagenes/ojos.jpg" alt="Esencia de Eliza" class="card-photo" />
+              <p>Auténtica, cercana y con una manera única de mirar las cosas que te hacen tan inolvidable.</p>
+            </div>
+          </div>
+        </button>
+
+        <button class="flip-card" type="button">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-num">03</span>
+              <h3>Nuestras charlas</h3>
+              <p class="tap-label">Tocar para girar</p>
+            </div>
+            <div class="flip-card-back">
+              <div class="card-photo-pair">
+                <img data-base="miau" src="imagenes/miau.jpg" alt="Chat miau" class="card-photo" />
+                <img data-base="superoyo" src="imagenes/superoyo.jpg" alt="Chat superoyo" class="card-photo" />
+              </div>
+              <p>Las conversaciones que empiezan con cualquier tema,hablando de como nos sentimos, que nos hace sentir insuficiente y terminamos abriendonos cada vez mas.</p>
+            </div>
+          </div>
+        </button>
+
+        <button class="flip-card" type="button">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-num">04</span>
+              <h3>Los detalles</h3>
+              <p class="tap-label">Tocar para girar</p>
+            </div>
+            <div class="flip-card-back">
+              <p>Esos gestos sencillos y momentos pequeños que con el tiempo se vuelven mis favoritos.</p>
+            </div>
+          </div>
+        </button>
+
+        <button class="flip-card" type="button">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-num">05</span>
+              <h3>Tu energía</h3>
+              <p class="tap-label">Tocar para girar</p>
+            </div>
+            <div class="flip-card-back">
+              <img data-base="condon" src="imagenes/condon.jpg" alt="Foto condon" class="card-photo" />
+              <p>Una mezcla de dulzura y carácter que deja huella buena en quienes te rodean.</p>
+            </div>
+          </div>
+        </button>
+
+        <button class="flip-card" type="button">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-num">06</span>
+              <h3>Lo que viene</h3>
+              <p class="tap-label">Tocar para girar</p>
+            </div>
+            <div class="flip-card-back">
+              <p>Porque los mejores capítulos siempre se escriben paso a paso, con ilusión y ganas, especiamente si son mis ganas de saber mas quien eres.</p>
+            </div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section id="sorpresa" class="section">
+      <div class="surprise-box">
+        <p class="eyebrow">UN ÚLTIMO DETALLE</p>
+        <h2>¿Lista para una pequeña sorpresa?</h2>
+        <button id="surprise-btn" class="btn-primary" type="button">
+          Activar sorpresa ♥
+        </button>
+
+        <div id="surprise-message" class="surprise-message is-hidden">
+          <p class="surprise-quote">“Que nunca te olvides que estoy aca por ti y para ti, ser ese porque de tu sonrisa, Eliza.”</p>
+          <p class="surprise-sub">Hecho con dedicación y los mejores deseos para ti.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Dedicado a Eliza ♥ — Creado con HTML, CSS y JavaScript</p>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll("img[data-base]").forEach((img) => {
+        const base = img.getAttribute("data-base");
+        const candidates = [
+          `imagenes/${base}.jpg`,
+          `imagenes/${base}.jpeg`,
+          `imagenes/${base}.png`,
+          `imagenes/${base}.webp`,
+          `${base}.jpg`,
+          `${base}.png`
+        ];
+        let idx = 0;
+        img.addEventListener("error", () => {
+          idx += 1;
+          if (idx < candidates.length) {
+            img.src = candidates[idx];
+          } else {
+            img.style.display = "none";
+          }
+        });
+      });
+
+      const introGate = document.getElementById("intro-gate");
+      const readyBtn = document.getElementById("ready-btn");
+      const bgMusic = document.getElementById("bg-music");
+      const musicToggleBtn = document.getElementById("music-toggle-btn");
+      const MUSIC_URL = "imagenes/Rata Blanca - Talismán (video lyric).mp3";
+
+      function updateMusicButton() {
+        if (!musicToggleBtn || !bgMusic) return;
+        musicToggleBtn.textContent = !bgMusic.paused ? "♪ Música: ON" : "♪ Música: OFF";
+      }
+
+      async function playMusic() {
+        if (!bgMusic) return false;
+        if (!bgMusic.getAttribute("src")) {
+          bgMusic.src = MUSIC_URL;
+          bgMusic.load();
+        }
+        try {
+          await bgMusic.play();
+          updateMusicButton();
+          return true;
+        } catch (err) {
+          console.error("Error al reproducir la música:", err);
+          updateMusicButton();
+          return false;
+        }
+      }
+
+      if (bgMusic) {
+        bgMusic.volume = 0.65;
+        bgMusic.addEventListener("play", updateMusicButton);
+        bgMusic.addEventListener("pause", updateMusicButton);
+      }
+
+      if (readyBtn && introGate) {
+        readyBtn.addEventListener("click", async () => {
+          introGate.classList.add("is-dismissed");
+          document.body.classList.remove("gate-locked");
+          await playMusic();
+        });
+      }
+
+      if (musicToggleBtn && bgMusic) {
+        musicToggleBtn.addEventListener("click", async () => {
+          if (bgMusic.paused) {
+            await playMusic();
+          } else {
+            bgMusic.pause();
+            updateMusicButton();
+          }
+        });
+      }
+
+      const pageBg = document.getElementById("page-bg");
+      function updateBgScroll() {
+        if (!pageBg) return;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        pageBg.style.setProperty("--orb1-y", `${(progress * 90).toFixed(1)}px`);
+        pageBg.style.setProperty("--orb2-y", `${(-progress * 95).toFixed(1)}px`);
+        pageBg.style.setProperty("--orb3-y", `${((progress - 0.5) * 110).toFixed(1)}px`);
+      }
+      window.addEventListener("scroll", updateBgScroll, { passive: true });
+      updateBgScroll();
+
+      const heartsContainer = document.getElementById("floating-hearts");
+      function spawnFloatingHeart() {
+        if (!heartsContainer) return;
+        const heart = document.createElement("span");
+        heart.className = "floating-heart";
+        heart.textContent = Math.random() > 0.5 ? "♥" : "♡";
+        heart.style.left = `${Math.random() * 100}%`;
+        heart.style.fontSize = `${14 + Math.random() * 16}px`;
+        const duration = 7 + Math.random() * 6;
+        heart.style.animationDuration = `${duration}s`;
+        heartsContainer.appendChild(heart);
+        setTimeout(() => heart.remove(), duration * 1000);
+      }
+      setInterval(spawnFloatingHeart, 900);
+      for (let i = 0; i < 6; i++) setTimeout(spawnFloatingHeart, i * 250);
+
+      const envelopeBtn = document.getElementById("envelope-btn");
+      const letterPanel = document.getElementById("letter-panel");
+      const envelopeHint = document.getElementById("envelope-hint");
+
+      function toggleEnvelope() {
+        if (!envelopeBtn || !letterPanel) return;
+        const isOpen = envelopeBtn.classList.toggle("is-open");
+        letterPanel.classList.toggle("is-hidden", !isOpen);
+        if (envelopeHint) {
+          envelopeHint.textContent = isOpen
+            ? "Toca el sobre de nuevo para cerrar"
+            : "Haz clic en el sello dorado para leer";
+        }
+      }
+
+      if (envelopeBtn) {
+        envelopeBtn.addEventListener("click", toggleEnvelope);
+        envelopeBtn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleEnvelope();
+          }
+        });
+      }
+
+      document.querySelectorAll(".flip-card").forEach((card) => {
+        card.addEventListener("click", () => card.classList.toggle("is-flipped"));
+      });
+
+      const surpriseBtn = document.getElementById("surprise-btn");
+      const surpriseMessage = document.getElementById("surprise-message");
+
+      function launchCelebration() {
+        const symbols = ["♥", "✦", "♡", "❀"];
+        const colors = ["#d46a7e", "#9b66e8", "#d4af37", "#7c4dff"];
+        for (let i = 0; i < 45; i++) {
+          const piece = document.createElement("span");
+          piece.className = "confetti-piece";
+          piece.textContent = symbols[i % symbols.length];
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.color = colors[i % colors.length];
+          piece.style.fontSize = `${14 + Math.random() * 14}px`;
+          const fallTime = 2.2 + Math.random() * 2;
+          piece.style.animationDuration = `${fallTime}s`;
+          piece.style.animationDelay = `${Math.random() * 0.45}s`;
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), (fallTime + 0.6) * 1000);
+        }
+      }
+
+      if (surpriseBtn && surpriseMessage) {
+        surpriseBtn.addEventListener("click", () => {
+          surpriseMessage.classList.remove("is-hidden");
+          launchCelebration();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
